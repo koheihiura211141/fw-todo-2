@@ -8,8 +8,11 @@
         const link = event.target.closest('.column-sort');
         if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        if (link.getAttribute('aria-disabled') === 'true') return;
         updateList(link.href, link, '並び替え');
     });
+
+    document.getElementById('showCompleted').addEventListener('change', () => filters.requestSubmit());
 
     filters.addEventListener('submit', event => {
         event.preventDefault();
@@ -48,14 +51,21 @@
             document.getElementById('todo-list').replaceChildren(...rows.childNodes);
             links.forEach((control, index) => {
                 const next = nextLinks[index];
-                control.href = next.href;
+                if (next.hasAttribute('href')) control.setAttribute('href', next.getAttribute('href'));
+                else control.removeAttribute('href');
+                if (next.hasAttribute('aria-disabled')) control.setAttribute('aria-disabled', next.getAttribute('aria-disabled'));
+                else control.removeAttribute('aria-disabled');
                 control.className = next.className;
                 control.setAttribute('aria-label', next.getAttribute('aria-label'));
                 control.closest('th').setAttribute('aria-sort', next.closest('th').getAttribute('aria-sort'));
             });
             for (const control of page.getElementById('list-filters').elements) {
                 if (control.name && filters.elements[control.name]) {
-                    filters.elements[control.name].value = control.value;
+                    if (control.type === 'checkbox') {
+                        filters.elements[control.name].checked = control.checked;
+                    } else {
+                        filters.elements[control.name].value = control.value;
+                    }
                 }
             }
             for (const selector of ['.page-summary', '.pagination', '.filter-reset', '#todo-empty']) {

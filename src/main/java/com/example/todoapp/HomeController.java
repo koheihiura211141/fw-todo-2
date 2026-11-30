@@ -54,6 +54,7 @@ public class HomeController {
                         @RequestParam(defaultValue = "asc") String order,
                         @RequestParam(defaultValue = "deadline") String sortBy,
                         @RequestParam(required = false) Integer priority,
+                        @RequestParam(defaultValue = "false") boolean showCompleted,
                         @RequestParam(required = false) Boolean completed,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
@@ -62,17 +63,19 @@ public class HomeController {
         if (!order.equals("desc")) {
             order = "asc";
         }
-        if (!List.of("title", "category", "priority", "deadline", "completed").contains(sortBy)) {
+        if (!List.of("title", "category", "priority", "deadline", "completed").contains(sortBy)
+                || (!showCompleted && sortBy.equals("completed"))) {
             sortBy = "deadline";
         }
+        Boolean effectiveCompleted = showCompleted ? completed : Boolean.FALSE;
         Sort sort = Sort.by(sortBy);
         int pageNumber = Math.max(0, pageable.getPageNumber());
         pageable = PageRequest.of(pageNumber, 10, sort);
-        Page<Todo> todoPage = todoService.search(keyword, category, order, priority, completed, from, to, pageable);
+        Page<Todo> todoPage = todoService.search(keyword, category, order, priority, effectiveCompleted, from, to, pageable);
         if (todoPage.getTotalPages() > 0 && pageNumber >= todoPage.getTotalPages()) {
             pageNumber = todoPage.getTotalPages() - 1;
             pageable = PageRequest.of(pageNumber, 10, sort);
-            todoPage = todoService.search(keyword, category, order, priority, completed, from, to, pageable);
+            todoPage = todoService.search(keyword, category, order, priority, effectiveCompleted, from, to, pageable);
         }
         model.addAttribute("todoPage", todoPage);
         model.addAttribute("todos", todoPage.getContent());
@@ -86,6 +89,7 @@ public class HomeController {
         model.addAttribute("order", order);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("priority", priority);
+        model.addAttribute("showCompleted", showCompleted);
         model.addAttribute("completed", completed);
         model.addAttribute("from", from);
         model.addAttribute("to", to);

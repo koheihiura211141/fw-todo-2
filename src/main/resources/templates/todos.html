@@ -91,7 +91,7 @@
             </div>
             <input type="hidden" name="sortBy" th:value="${sortBy}"><input type="hidden" name="order" th:value="${order}">
             <button class="btn filter-submit" type="submit">絞り込み</button>
-            <a class="link filter-reset" href="/todos" th:if="${keyword != '' or category != '' or priority != null or completed != null or from != null or to != null or order == 'desc' or sortBy != 'deadline'}">条件をクリア</a>
+            <a class="link filter-reset" href="/todos" th:if="${keyword != '' or category != '' or priority != null or completed != null or showCompleted or from != null or to != null or order == 'desc' or sortBy != 'deadline'}">条件をクリア</a>
         </form>
         </details>
         <p id="todo-empty" th:if="${#lists.isEmpty(todos)}">条件に一致するやることがありません。</p>
@@ -103,20 +103,26 @@
             </div>
         </form>
         <p id="todo-sort-error" class="quick-todo-error" role="alert" hidden></p>
+        <div class="table-display-options">
+            <label for="showCompleted">
+                <input id="showCompleted" type="checkbox" name="showCompleted" value="true" form="list-filters" th:checked="${showCompleted}">
+                完了したものも表示する
+            </label>
+        </div>
         <div class="table-scroll" role="region" aria-label="やること一覧" tabindex="0">
         <table class="todo-table">
             <thead>
                 <tr>
                     <th th:attr="aria-sort=${sortBy == 'title' ? (order == 'asc' ? 'ascending' : 'descending') : 'none'}"><span class="column-heading">やること
-                        <a class="column-sort" th:classappend="${sortBy == 'title' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},sortBy='title',order=${sortBy == 'title' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|やることを${sortBy == 'title' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
+                        <a class="column-sort" th:classappend="${sortBy == 'title' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},sortBy='title',order=${sortBy == 'title' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|やることを${sortBy == 'title' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
                     <th th:attr="aria-sort=${sortBy == 'category' ? (order == 'asc' ? 'ascending' : 'descending') : 'none'}"><span class="column-heading">ジャンル
-                        <a class="column-sort" th:classappend="${sortBy == 'category' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},sortBy='category',order=${sortBy == 'category' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|ジャンルを${sortBy == 'category' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
+                        <a class="column-sort" th:classappend="${sortBy == 'category' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},sortBy='category',order=${sortBy == 'category' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|ジャンルを${sortBy == 'category' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
                     <th th:attr="aria-sort=${sortBy == 'priority' ? (order == 'asc' ? 'ascending' : 'descending') : 'none'}"><span class="column-heading">優先度
-                        <a class="column-sort" th:classappend="${sortBy == 'priority' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},sortBy='priority',order=${sortBy == 'priority' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|優先度を${sortBy == 'priority' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
+                        <a class="column-sort" th:classappend="${sortBy == 'priority' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},sortBy='priority',order=${sortBy == 'priority' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|優先度を${sortBy == 'priority' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
                     <th th:attr="aria-sort=${sortBy == 'deadline' ? (order == 'asc' ? 'ascending' : 'descending') : 'none'}"><span class="column-heading">期限
-                        <a class="column-sort" th:classappend="${sortBy == 'deadline' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},sortBy='deadline',order=${sortBy == 'deadline' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|期限を${sortBy == 'deadline' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
+                        <a class="column-sort" th:classappend="${sortBy == 'deadline' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},sortBy='deadline',order=${sortBy == 'deadline' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|期限を${sortBy == 'deadline' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
                     <th th:attr="aria-sort=${sortBy == 'completed' ? (order == 'asc' ? 'ascending' : 'descending') : 'none'}"><span class="column-heading">状態
-                        <a class="column-sort" th:classappend="${sortBy == 'completed' ? 'sort-' + order : ''}" th:href="@{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},sortBy='completed',order=${sortBy == 'completed' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-label=|状態を${sortBy == 'completed' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
+                        <a class="column-sort" th:classappend="${sortBy == 'completed' ? 'sort-' + order : ''}" th:href="${showCompleted} ? @{/todos(keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},sortBy='completed',order=${sortBy == 'completed' and order == 'asc' ? 'desc' : 'asc'})}" th:attr="aria-disabled=${!showCompleted},aria-label=|状態を${sortBy == 'completed' and order == 'asc' ? '降順' : '昇順'}に並び替え|"><span class="sort-up" aria-hidden="true">▲</span><span class="sort-down" aria-hidden="true">▼</span></a></span></th>
                     <th class="todo-memo-cell">メモ</th>
                     <th class="todo-operations">操作</th>
                     <th class="todo-selection"><label class="select-all-label"><input id="select-all" type="checkbox" th:disabled="${#lists.isEmpty(todos)}"> 全選択</label></th>
@@ -156,15 +162,15 @@
            th:text="|全${todoPage.totalElements}件中 ${startItem}-${endItem}件|">全50件中 1-10件</p>
         <nav class="pagination" aria-label="ページネーション" th:if="${todoPage.totalPages > 1}">
             <a class="page-link" th:if="${todoPage.hasPrevious()}"
-               th:href="@{/todos(page=${todoPage.number - 1},keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},order=${order},sortBy=${sortBy})}">前へ</a>
+               th:href="@{/todos(page=${todoPage.number - 1},keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},order=${order},sortBy=${sortBy})}">前へ</a>
             <span class="page-link disabled" th:unless="${todoPage.hasPrevious()}">前へ</span>
             <a class="page-link" th:each="pageNumber : ${#numbers.sequence(0, todoPage.totalPages - 1)}"
-               th:href="@{/todos(page=${pageNumber},keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},order=${order},sortBy=${sortBy})}"
+               th:href="@{/todos(page=${pageNumber},keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},order=${order},sortBy=${sortBy})}"
                th:text="${pageNumber + 1}"
                th:classappend="${pageNumber == todoPage.number} ? ' active' : ''"
                th:attr="aria-current=${pageNumber == todoPage.number ? 'page' : null}">1</a>
             <a class="page-link" th:if="${todoPage.hasNext()}"
-               th:href="@{/todos(page=${todoPage.number + 1},keyword=${keyword},category=${category},priority=${priority},completed=${completed},from=${from},to=${to},order=${order},sortBy=${sortBy})}">次へ</a>
+               th:href="@{/todos(page=${todoPage.number + 1},keyword=${keyword},category=${category},priority=${priority},completed=${completed},showCompleted=${showCompleted},from=${from},to=${to},order=${order},sortBy=${sortBy})}">次へ</a>
             <span class="page-link disabled" th:unless="${todoPage.hasNext()}">次へ</span>
         </nav>
     </main>

@@ -58,4 +58,40 @@ class TodoFilterTests {
             filters.put("completed", false);
         }
     }
+    @Test
+    void listDefaultsToIncompleteAndCombinesCheckboxWithExistingFilters() throws Exception {
+        TodoService service = org.mockito.Mockito.mock(TodoService.class);
+        org.mockito.Mockito.when(service.search(
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.nullable(Boolean.class), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.any()))
+                .thenReturn(org.springframework.data.domain.Page.empty());
+        var mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders
+                .standaloneSetup(new HomeController(service))
+                .setCustomArgumentResolvers(new org.springframework.data.web.PageableHandlerMethodArgumentResolver())
+                .build();
+        for (String checked : new String[] {"", "false", "true"}) {
+            var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/todos")
+                    .param("keyword", "report").param("category", "その他").param("order", "desc")
+                    .param("sortBy", "completed");
+            if (!checked.isEmpty()) request.param("showCompleted", checked);
+            mvc.perform(request)
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                            .attribute("showCompleted", checked.equals("true")))
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                            .attribute("sortBy", checked.equals("true") ? "completed" : "deadline"));
+        }
+        org.mockito.Mockito.verify(service, org.mockito.Mockito.times(2)).search(
+                org.mockito.ArgumentMatchers.eq("report"), org.mockito.ArgumentMatchers.eq("その他"),
+                org.mockito.ArgumentMatchers.eq("desc"), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.eq(Boolean.FALSE), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verify(service).search(
+                org.mockito.ArgumentMatchers.eq("report"), org.mockito.ArgumentMatchers.eq("その他"),
+                org.mockito.ArgumentMatchers.eq("desc"), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(),
+                org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.any());
+    }
 }
