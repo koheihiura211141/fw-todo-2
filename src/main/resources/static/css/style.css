@@ -611,6 +611,8 @@ body {
 }
 
 /* Task distribution */
+.todo-table .priority-mark { margin-left: 4px; color: #b42318; font-weight: bold; }
+
 .todo-statistics { margin: 20px 0; }
 #statistics-status:empty { display: none; }
 .statistics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }

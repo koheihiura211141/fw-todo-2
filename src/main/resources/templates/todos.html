@@ -128,7 +128,10 @@
                     th:classappend="${overdue ? 'deadline-overdue' : (upcoming ? 'deadline-upcoming' : '')}">
                     <td th:text="${todo.title}">やること</td>
                     <td th:text="${todo.category}">ジャンル</td>
-                    <td th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}">優先度</td>
+                    <td>
+                        <span th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}">優先度</span>
+                        <span class="priority-mark" th:if="${todo.priority == 1}" aria-hidden="true">★</span>
+                    </td>
                     <td>
                         <span th:text="${todo.deadline != null ? #temporals.format(todo.deadline, 'yyyy/MM/dd') : '（入力なし）'}">期限</span>
                         <span class="deadline-warning" th:if="${overdue}">期限切れ</span>
