@@ -78,6 +78,11 @@ public class TodoService {
         return result;
     }
 
+    public int togglePinned(Long id) {
+        findById(id);
+        return todoMapper.togglePinned(id, currentUserId());
+    }
+
     public int updateStatus(Long id, TodoStatus status) {
         findById(id);
         return todoMapper.updateStatus(id, status, currentUserId());

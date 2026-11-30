@@ -27,10 +27,10 @@
         </where>
     </sql>
     <select id="searchPage" resultType="com.example.todoapp.Todo">
-        SELECT id, user_id, title, detail, category, priority, due_date AS deadline, completed, status, created_at, updated_at
+        SELECT id, user_id, title, detail, category, priority, due_date AS deadline, completed, status, pinned, created_at, updated_at
         FROM todos
         <include refid="searchConditions"/>
-        ORDER BY
+        ORDER BY pinned DESC,
         <choose>
             <when test="sortBy == 'title'">title</when>
             <when test="sortBy == 'category'">category</when>
@@ -65,7 +65,7 @@
         ORDER BY levels.priority
     </select>
     <select id="findById" resultType="com.example.todoapp.Todo">
-        SELECT id, user_id, title, detail, category, priority, due_date AS deadline, completed, status, created_at, updated_at
+        SELECT id, user_id, title, detail, category, priority, due_date AS deadline, completed, status, pinned, created_at, updated_at
         FROM todos
         WHERE id = #{id}
     </select>
@@ -87,6 +87,10 @@
     </update>
     <update id="updateCompleted">
         UPDATE todos SET completed = #{completed}, status = CASE WHEN #{completed} THEN 'DONE' ELSE 'NOT_STARTED' END WHERE id = #{id} AND user_id = #{userId}
+    </update>
+    <update id="togglePinned">
+        UPDATE todos SET pinned = NOT pinned
+        WHERE id = #{id} AND user_id = #{userId}
     </update>
     <update id="updateStatus">
         UPDATE todos SET status = #{status}, completed = (#{status} = 'DONE')

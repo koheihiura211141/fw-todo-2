@@ -132,7 +132,23 @@
                 <tr th:each="todo : ${todos}"
                     th:with="overdue=${todo.deadline != null and todo.deadline.isBefore(today)}, upcoming=${todo.deadline != null and !todo.deadline.isBefore(today) and !todo.deadline.isAfter(warningDate)}"
                     th:classappend="${overdue ? 'deadline-overdue' : (upcoming ? 'deadline-upcoming' : '')}">
-                    <td th:text="${todo.title}">やること</td>
+                    <td>
+                        <form th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
+                            <input type="hidden" name="keyword" th:value="${keyword}">
+                            <input type="hidden" name="category" th:value="${category}">
+                            <input type="hidden" name="priority" th:value="${priority}">
+                            <input type="hidden" name="completed" th:value="${completed}">
+                            <input type="hidden" name="showCompleted" th:value="${showCompleted}">
+                            <input type="hidden" name="from" th:value="${from}">
+                            <input type="hidden" name="to" th:value="${to}">
+                            <input type="hidden" name="order" th:value="${order}">
+                            <input type="hidden" name="sortBy" th:value="${sortBy}">
+                            <input type="hidden" name="page" th:value="${todoPage.number}">
+                            <button class="btn sub" type="submit" th:attr="aria-pressed=${todo.pinned},aria-label=|${todo.title}の印を${todo.pinned ? '外す' : '付ける'}|"
+                                    th:text="${todo.pinned ? '★ 印あり' : '☆ 印を付ける'}">☆ 印を付ける</button>
+                        </form>
+                        <span th:text="${todo.title}">やること</span>
+                    </td>
                     <td th:text="${todo.category}">ジャンル</td>
                     <td>
                         <span th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}">優先度</span>

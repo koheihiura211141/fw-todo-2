@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS todos (
     due_date DATE,
     status VARCHAR(20) NOT NULL DEFAULT 'NOT_STARTED',
     completed BOOLEAN NOT NULL DEFAULT FALSE,
+    pinned BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_todos_user_id (user_id),
@@ -40,3 +41,14 @@ PREPARE todo_status_statement FROM @todo_status_migration;
 EXECUTE todo_status_statement;
 DEALLOCATE PREPARE todo_status_statement;
 UPDATE todos SET status = 'DONE' WHERE completed = TRUE AND status <> 'DONE';
+-- Upgrade existing databases too.
+SET @todo_pinned_migration = (
+    SELECT IF(COUNT(*) = 0,
+        'ALTER TABLE todos ADD COLUMN pinned BOOLEAN NOT NULL DEFAULT FALSE',
+        'SELECT 1')
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = 'todos' AND column_name = 'pinned'
+);
+PREPARE todo_pinned_statement FROM @todo_pinned_migration;
+EXECUTE todo_pinned_statement;
+DEALLOCATE PREPARE todo_pinned_statement;

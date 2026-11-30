@@ -184,6 +184,34 @@ public class HomeController {
         return "redirect:/todos";
     }
 
+    @PostMapping("/todos/{id}/pin")
+    public String togglePinned(@PathVariable Long id,
+                               @RequestParam(defaultValue = "") String keyword,
+                               @RequestParam(defaultValue = "") String category,
+                               @RequestParam(defaultValue = "asc") String order,
+                               @RequestParam(defaultValue = "deadline") String sortBy,
+                               @RequestParam(required = false) Integer priority,
+                               @RequestParam(defaultValue = "false") boolean showCompleted,
+                               @RequestParam(required = false) Boolean completed,
+                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                               @RequestParam(defaultValue = "0") int page,
+                               RedirectAttributes redirectAttributes) {
+        int updated = todoService.togglePinned(id);
+        redirectAttributes.addAttribute("keyword", keyword);
+        redirectAttributes.addAttribute("category", category);
+        redirectAttributes.addAttribute("order", order);
+        redirectAttributes.addAttribute("sortBy", sortBy);
+        redirectAttributes.addAttribute("priority", priority);
+        redirectAttributes.addAttribute("showCompleted", showCompleted);
+        redirectAttributes.addAttribute("completed", completed);
+        redirectAttributes.addAttribute("from", from == null ? null : from.toString());
+        redirectAttributes.addAttribute("to", to == null ? null : to.toString());
+        redirectAttributes.addAttribute("page", Math.max(0, page));
+        if (updated == 0) redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
+        return "redirect:/todos";
+    }
+
     @PostMapping("/todos/{id}/delete")
     public String deleteTodo(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         todoService.delete(id);

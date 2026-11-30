@@ -45,7 +45,8 @@ class TodoOwnershipTests {
         Todo other = new Todo(); other.setId(20L); other.setUserId(2L); other.setTitle("Private");
         when(mapper.findById(10L)).thenReturn(own);
         when(mapper.findById(20L)).thenReturn(other);
-        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity())
+                .addFilters(new org.springframework.web.filter.CharacterEncodingFilter("UTF-8", true)).build();
     }
     @AfterEach void clear() { SecurityContextHolder.clearContext(); }
     void login() {
@@ -157,6 +158,25 @@ class TodoOwnershipTests {
         assertEquals(TodoStatus.IN_PROGRESS, todo.getStatus());
         todo.setCompleted(true);
         assertEquals(TodoStatus.DONE, todo.getStatus());
+    }
+    @Test void pinToggleKeepsListConditionsAndChecksOwner() throws Exception {
+        mvc.perform(post("/todos/10/pin").with(user(alice)).with(csrf())
+                .param("keyword", "report").param("category", "その他")
+                .param("priority", "1").param("completed", "false")
+                .param("showCompleted", "true").param("from", "2026-11-01")
+                .param("to", "2026-12-31").param("order", "desc")
+                .param("sortBy", "deadline").param("page", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/todos?*"))
+                .andExpect(redirectedUrl("/todos?keyword=report&category="
+                        + java.net.URLEncoder.encode("その他", java.nio.charset.StandardCharsets.UTF_8)
+                        + "&order=desc&sortBy=deadline&priority=1&showCompleted=true&completed=false&from=2026-11-01&to=2026-12-31&page=2"));
+        verify(mapper).togglePinned(10L, 1L);
+        mvc.perform(post("/todos/20/pin").with(user(alice)).with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/todos/10/pin").with(user(alice)))
+                .andExpect(status().isForbidden());
+        verify(mapper, never()).togglePinned(20L, 1L);
     }
     @Test void serviceRejectsMissingIdentityIncludingMcpCalls() {
         assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> service.findById(10L));

@@ -43,6 +43,7 @@ public class Todo {
     }
 
     private Boolean completed;
+    private boolean pinned;
     private TodoStatus status;
 
     public TodoStatus getStatus() {

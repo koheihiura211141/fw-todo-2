@@ -25,7 +25,7 @@ class TodoFilterTests {
                         ? "(due_date IS NULL) ASC, due_date" : field;
                 String sql = statement.getBoundSql(Map.of("sortBy", field, "order", direction))
                         .getSql().replaceAll("\\s+", " ");
-                assertTrue(sql.contains("ORDER BY " + column + " " + direction.toUpperCase() + " , id ASC"), sql);
+                assertTrue(sql.contains("ORDER BY pinned DESC, " + column + " " + direction.toUpperCase() + " , id ASC"), sql);
                 assertTrue(sql.contains("LIMIT ? OFFSET ?"));
             }
         }
@@ -69,7 +69,9 @@ class TodoFilterTests {
                 .thenReturn(org.springframework.data.domain.Page.empty());
         var mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders
                 .standaloneSetup(new HomeController(service))
-                .setCustomArgumentResolvers(new org.springframework.data.web.PageableHandlerMethodArgumentResolver())
+                .setViewResolvers(new org.springframework.web.servlet.view.InternalResourceViewResolver("/templates/", ".html"))
+                .setCustomArgumentResolvers(new org.springframework.data.web.PageableHandlerMethodArgumentResolver(),
+                        new org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver())
                 .build();
         for (String checked : new String[] {"", "false", "true"}) {
             var request = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/todos")
